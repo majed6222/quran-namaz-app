@@ -141,3 +141,16 @@ This is an initial API-backed reader, not a scholarly endorsement or independent
 - [x] GitHub Actions build completed successfully for the reader containing the initial audio, tajweed, tafsir and local reading-progress implementations.
 - [x] Confirmed all changes remain on `astro-migration`; `main` still points to its original commit at the time of this check.
 - [ ] Browser-level functional testing is still required. A successful static build does not prove external APIs, MP3 files, audio playback, or the rendered Arabic/translation/tafsir content are correct.
+
+
+## Browser QA update — 28 November 2026
+
+- [x] Fixed the homepage Al-Fatihah link to `/quran/surah/al-fatihah/`.
+- [x] Added Playwright browser smoke coverage for the homepage, Al-Fatihah navigation, reader control presence, all 114 Surah links and a 390×844 mobile viewport.
+- [x] Confirmed Astro build and browser smoke test success in [GitHub Actions run 46150152688](https://github.com/majed6222/quran-namaz-app/actions/runs/46150152688).
+- [x] Updated the browser test runner to launch the Astro preview CLI directly, allowing its child process to be cleaned up reliably.
+- [ ] Live Quran API response/content verification, audio playback, tafsir attribution, tajweed scholarly review, local-storage persistence, accessibility, offline behavior and legacy-data compatibility remain outstanding.
+
+**Test scope limitation:** the passing Playwright smoke test checks static page delivery, navigation, element presence and Surah listing. It does not verify live API responses, Quran/translation accuracy, tafsir correctness, tajweed pedagogy or actual MP3 playback.
+
+All changes remain on `astro-migration`; do not deploy or merge into `main` until the remaining QA and user review are complete.

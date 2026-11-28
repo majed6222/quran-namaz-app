@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DUA_CATEGORIES, DUAS } from '../../data/dua.js';
+const grouped = DUA_CATEGORIES.map((category, index) => ({ category, items: DUAS.filter((dua) => dua.c === index) })).filter((group) => group.items.length);
+---
+<BaseLayout title="দোয়া ও যিকির | আল-কুরআন ও নামাজ শিক্ষা" description="সকাল-সন্ধ্যা, নামাজের পর, ঘুম, সফরসহ দৈনন্দিন জীবনের দোয়া ও যিকির।">
+  <section class="intro">
+    <p class="eyebrow">দোয়া ও যিকির</p>
+    <h1>দৈনন্দিন দোয়া ও যিকির</h1>
+    <p>আরবি, বাংলা উচ্চারণ, অর্থ ও উল্লেখিত সূত্রসহ সংকলিত দোয়া। উচ্চারণ বাংলা হরফে আনুমানিক; শুদ্ধ আরবি শেখার বিকল্প নয়।</p>
+  </section>
+  <div class="category-links">
+    {grouped.map((group, index) => <a href={`#dua-category-${index}`}>{group.category} <span>({group.items.length})</span></a>)}
+  </div>
+  {grouped.map((group, index) => (
+    <section class="group" id={`dua-category-${index}`}>
+      <h2>{group.category}</h2>
+      {group.items.map((dua) => (
+        <article class="dua-card">
+          <h3>{dua.t}</h3>
+          <p class="arabic" lang="ar" dir="rtl">{dua.ar}</p>
+          <h4>বাংলা উচ্চারণ</h4><p>{dua.tr}</p>
+          <h4>অর্থ</h4><p>{dua.mean}</p>
+          <aside><strong>সূত্র:</strong> {dua.src}</aside>
+        </article>
+      ))}
+    </section>
+  ))}
+</BaseLayout>
+<style>
+.intro{background:#073d2d;color:#fff;border:2px solid #b8913a;border-radius:18px;padding:24px;margin-bottom:18px}
+.intro h1{margin:4px 0 8px;font-size:clamp(1.7rem,4vw,2.4rem)}.intro p{margin:0;line-height:1.8}.eyebrow{opacity:.8;font-size:.9rem}
+.category-links{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}.category-links a{padding:7px 11px;background:#eaf2ed;border-radius:99px;text-decoration:none;font-size:.9rem}.category-links span{color:#60766b}
+.group{margin:28px 0}.group h2{color:#073d2d;border-bottom:2px solid #b8913a;padding-bottom:7px}
+.dua-card{background:#fff;border:1px solid #e4ddc9;border-radius:15px;padding:20px;margin:13px 0;scroll-margin-top:20px}
+.dua-card h3{margin-top:0;color:#073d2d}.arabic{font-family:"Noto Naskh Arabic","Traditional Arabic",serif;font-size:clamp(1.8rem,5vw,2.4rem);line-height:2.1;text-align:center;color:#172c23;padding:12px 0}
+.dua-card h4{margin-bottom:3px;color:#0b5d45}.dua-card p:not(.arabic){line-height:1.9;margin-top:3px}.dua-card aside{background:#f5f1e7;border-radius:8px;padding:10px 12px;font-size:.9rem;line-height:1.8}
+</style>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { NAMAZ_LESSONS } from '../../data/namaz-lessons.js';
+---
+<BaseLayout title="নামাজ শিক্ষা | আল-কুরআন ও নামাজ শিক্ষা" description="নামাজ, অজু, পবিত্রতা, জামাত ও নামাজের মাসআলা বিষয়ে ৩৯টি বাংলা পাঠ।">
+  <section class="intro">
+    <p class="eyebrow">নামাজ শিক্ষা</p>
+    <h1>নামাজ শিখুন ধাপে ধাপে</h1>
+    <p>পুরোনো অ্যাপের ৩৯টি পাঠ নতুন ওয়েবসাইটে সাজানো হয়েছে। নির্দিষ্ট মাসআলায় মতভেদ থাকতে পারে; পাঠের ভেতরে উল্লেখিত মত ও সূত্র দেখে নিন।</p>
+  </section>
+  <section class="lessons" aria-label="নামাজ শিক্ষার পাঠ">
+    {NAMAZ_LESSONS.map((lesson, index) => (
+      <a class="lesson" href={`/namaz/lesson/${index + 1}/`}>
+        <span class="number">{index + 1}</span>
+        <span>{lesson.t}</span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
+    ))}
+  </section>
+</BaseLayout>
+<style>
+.intro{background:#073d2d;color:#fff;border:2px solid #b8913a;border-radius:18px;padding:24px;margin-bottom:20px}
+.intro h1{margin:4px 0 8px;font-size:clamp(1.7rem,4vw,2.4rem)}
+.intro p{margin:0;line-height:1.8}
+.eyebrow{font-size:.9rem;opacity:.8}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.lesson{display:flex;align-items:center;gap:12px;padding:13px 15px;background:#fff;border:1px solid #e4ddc9;border-radius:12px;color:#1c2b25;text-decoration:none}
+.lesson:hover{border-color:#b8913a}
+.number{display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:#eaf2ed;color:#073d2d;font-weight:700}
+.arrow{margin-left:auto;font-size:1.4rem;color:#8a7953}
+</style>

@@ -1,0 +1,51 @@
+name: Build and deploy site
+
+on:
+  push:
+    branches: [main, site-build]
+    paths: ["site-src/**", "index.html", "sw.js", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build site (fetches Quran text from the APIs and verifies it)
+        working-directory: site-src
+        env:
+          SITE_BASE: /quran-namaz-app
+          SITE_ORIGIN: https://majed6222.github.io
+          GITHUB_REPO: ${{ github.repository }}
+          EMBED_ARABIC: "1"
+          EMBED_TRANSLATION: "0"
+        run: node build.mjs
+      - name: Check generated site (links, sitemap, CSP, counts)
+        working-directory: site-src
+        run: node test/check-dist.mjs ../dist /quran-namaz-app
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

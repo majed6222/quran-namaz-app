@@ -13,7 +13,8 @@ const BSM = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّح
 // plant real dua text into the verse the app cites, so "exact match" can be observed
 const planted = {};
 D.DUAS.forEach((d) => { if (/সূরা/.test(d.src)) { const c = citesOf(d.src, D.SR)[0]; if (c) planted[c[0] + ':' + c[1]] = d.ar; } });
-const text = (n, a) => planted[n + ':' + a] ? 'قَبْلَ ' + planted[n + ':' + a] + ' بَعْدَ' : ayah(n, a);
+const SIGN = { '4:12': '\u06DE ', '4:24': '\u06DE ', '2:158': '\u06DE ' };  // rub el hizb at the start of some real ayahs
+const text = (n, a) => (SIGN[n + ':' + a] || '') + (planted[n + ':' + a] ? 'قَبْلَ ' + planted[n + ':' + a] + ' بَعْدَ' : ayah(n, a));
 const fail = new Set((process.env.MOCK_FAIL || '').split(',').filter(Boolean).map(Number));
 const diff = new Set((process.env.MOCK_DIFF || '').split(',').filter(Boolean).map(Number));
 const server = http.createServer((req, res) => {

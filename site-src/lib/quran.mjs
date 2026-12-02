@@ -22,16 +22,18 @@ export async function jget(url, tries = 5) {
   throw last;
 }
 
+// severity: 'hard' = the text is unusable (build fails); 'soft' = unusual shape worth a human look (reported, shown on the page).
+// NOTE: U+06DD (end of ayah), U+06DE (rub el hizb ۞) and U+06E9 (sajdah) are legitimate Quranic signs, not diacritics.
 export function arIssues(ar) {
   const out = [];
   ar.forEach((t, i) => {
     const a = i + 1;
-    if (/\uFFFD/.test(t)) out.push([a, 'replacement character']);
-    if (/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/.test(t)) out.push([a, 'control character']);
-    if (/^[\u064B-\u065F\u0670\u06D6-\u06ED]/.test(t.trim())) out.push([a, 'starts with a lone diacritic (possible dropped letter)']);
-    if (!/[\u0621-\u064A]/.test(t)) out.push([a, 'no Arabic letter']);
-    if (/[A-Za-z<>]/.test(t)) out.push([a, 'latin letters / markup in Arabic text']);
-    t.split(/\s+/).forEach((w) => { if (w && !/[\u0621-\u064A\u0671-\u06D3]/.test(w) && !/^[\u0610-\u061A\u06D6-\u06ED\u06DE\u06E9]+$/.test(w)) out.push([a, 'letterless fragment: ' + w]); });
+    if (/\uFFFD/.test(t)) out.push([a, 'replacement character', 'hard']);
+    if (/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/.test(t)) out.push([a, 'control character', 'hard']);
+    if (!/[\u0621-\u064A]/.test(t)) out.push([a, 'no Arabic letter', 'hard']);
+    if (/[A-Za-z<>]/.test(t)) out.push([a, 'latin letters / markup in Arabic text', 'hard']);
+    if (/^[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/.test(t.trim())) out.push([a, 'starts with a lone diacritic (possible dropped letter)', 'soft']);
+    t.split(/\s+/).forEach((w) => { if (w && !/[\u0621-\u064A\u0671-\u06D3]/.test(w) && !/^[\u0610-\u061A\u06D6-\u06ED]+$/.test(w)) out.push([a, 'letterless fragment: ' + w, 'soft']); });
   });
   return out;
 }
@@ -40,12 +42,13 @@ async function altBismillah() { const j = await jget(`${ALT}/surah/1/quran-uthma
 
 export async function loadChapter(n, SR, { embedTranslation = false } = {}) {
   const need = SR[n - 1].a;
-  const res = { n, src: 'Quran.com API v4 — text_uthmani', ar: null, csum: null, issues: [], second: { src: 'alquran.cloud — quran-uthmani', diffs: [], ok: null, error: null }, tr: null, trMeta: null, errors: [] };
+  const res = { n, src: 'Quran.com API v4 — text_uthmani', ar: null, csum: null, issues: [], soft: [], second: { src: 'alquran.cloud — quran-uthmani', diffs: [], ok: null, error: null }, tr: null, trMeta: null, errors: [] };
   const j = await jget(`${QAPI}/quran/verses/uthmani?chapter_number=${n}`);
   const ar = (j.verses || []).map((v) => v.text_uthmani);
   if (ar.length !== need) throw new Error(`surah ${n}: got ${ar.length} ayahs, expected ${need}`);
-  res.ar = ar; res.csum = fnv(ar.join('\n')); res.issues = arIssues(ar);
-  if (res.issues.length) throw new Error(`surah ${n}: Arabic self-check failed: ` + JSON.stringify(res.issues.slice(0, 5)));
+  res.ar = ar; res.csum = fnv(ar.join('\n')); const iss = arIssues(ar); res.soft = iss.filter((x) => x[2] === 'soft');
+  const hard = iss.filter((x) => x[2] === 'hard');
+  if (hard.length) throw new Error(`surah ${n}: Arabic self-check failed: ` + JSON.stringify(hard.slice(0, 5)));
   try {
     const a = await jget(`${ALT}/surah/${n}/quran-uthmani`);
     let alt = (a.data.ayahs || []).map((x) => x.text);
@@ -70,11 +73,16 @@ export async function loadChapter(n, SR, { embedTranslation = false } = {}) {
 }
 
 export async function loadAll(SR, opts, concurrency = 4, log = () => {}) {
-  const out = new Array(114); let next = 0;
+  const out = new Array(114), errors = []; let next = 0;
   async function worker() {
-    for (;;) { const i = next++; if (i >= 114) return; out[i] = await loadChapter(i + 1, SR, opts); log(i + 1); await sleep(120); }
+    for (;;) {
+      const i = next++; if (i >= 114) return;
+      try { out[i] = await loadChapter(i + 1, SR, opts); } catch (e) { errors.push(`surah ${i + 1}: ${e.message}`); }
+      log(i + 1); await sleep(120);
+    }
   }
   await Promise.all(Array.from({ length: concurrency }, worker));
+  if (errors.length) throw new Error(`${errors.length} chapter(s) failed verification — nothing was published:\n` + errors.sort().join('\n'));
   return out;
 }
 

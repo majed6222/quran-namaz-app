@@ -1832,7 +1832,7 @@ function arIssues(ar){const out=[];
   ar.forEach((t,i)=>{const a=i+1;
     if(/\uFFFD/.test(t))out.push([a,'রিপ্লেসমেন্ট ক্যারেক্টার (�) আছে — এনকোডিং/ড্রপ সমস্যা']);
     if(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/.test(t))out.push([a,'কন্ট্রোল ক্যারেক্টার আছে']);
-    if(/^[\u064B-\u065F\u0670\u06D6-\u06ED]/.test(t.trim()))out.push([a,'আয়াত একা হরকত দিয়ে শুরু — আগের হরফ বাদ পড়ে থাকতে পারে']);
+    if(/^[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/.test(t.trim()))out.push([a,'আয়াত একা হরকত দিয়ে শুরু — আগের হরফ বাদ পড়ে থাকতে পারে']);
     if(/\s{2,}/.test(t))out.push([a,'একাধিক পরপর স্পেস']);
     if(!/[\u0621-\u064A\u0671-\u06D3]/.test(t))out.push([a,'কোনো আরবি হরফ নেই']);
     t.split(/\s+/).forEach(w=>{if(w&&!/[\u0621-\u064A\u0671-\u06D3]/.test(w)&&!/^[\u0610-\u061A\u06D6-\u06ED\u06DE\u06E9]+$/.test(w))out.push([a,'হরফহীন শব্দ-টুকরো: '+w])})});

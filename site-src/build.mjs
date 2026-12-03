@@ -26,6 +26,11 @@ const D = extractAppData(cfg.appHtml);
 const { SR, DISP, LESSONS, REC, DUA_CATS, DUAS, SN, MZ, MZ_TABLE, typeBn } = D;
 const ctx = makeCtx(cfg);
 const { u, abs, issue, shell, crumbs } = ctx;
+// Name-based surah URLs (/quran/al-ikhlas/); the old numeric URLs stay as redirects so no link breaks.
+const SLUG = SR.map((s) => s.tl.toLowerCase().replace(/['\u2019`]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+if (new Set(SLUG).size !== 114 || SLUG.some((x) => !x)) throw new Error('surah slugs are not unique/non-empty');
+const sp = (n) => `/quran/${SLUG[n - 1]}/`;
+const redirectPage = (to, title) => `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${esc(abs(to))}"><meta http-equiv="refresh" content="0; url=${esc(u(to))}"></head><body><p><a href="${esc(u(to))}">${esc(title)}</a></p></body></html>`;
 
 const files = new Map();                     // path -> content
 const urls = [];                             // pages for the sitemap
@@ -60,7 +65,7 @@ function quranIndex() {
   addPage('/quran/', shell({
     title: '১১৪টি সূরা | আল-কুরআন', desc: 'কুরআনের ১১৪টি সূরার তালিকা: আরবি নাম, বাংলা নাম, আয়াত সংখ্যা ও অবতরণস্থল।', path: '/quran/', active: '/quran/',
     ld: { '@context': 'https://schema.org', ...crumbs([['হোম', '/'], ['কুরআন', '/quran/']]) },
-    body: `<h1>১১৪টি সূরা</h1><div class="sgrid">${SR.map((s) => `<a class="srow" href="${u('/quran/' + s.n + '/')}"><span class="num">${B(s.n)}</span><span class="nm"><b>${esc(s.bn)}</b><small>${esc(s.tl)} · ${typeBn(s)} · ${B(s.a)} আয়াত</small></span><span class="arn" lang="ar">${esc(s.ar)}</span></a>`).join('')}</div>`
+    body: `<h1>১১৪টি সূরা</h1><div class="sgrid">${SR.map((s) => `<a class="srow" href="${u(sp(s.n))}"><span class="num">${B(s.n)}</span><span class="nm"><b>${esc(s.bn)}</b><small>${esc(s.tl)} · ${typeBn(s)} · ${B(s.a)} আয়াত</small></span><span class="arn" lang="ar">${esc(s.ar)}</span></a>`).join('')}</div>`
   }));
 }
 function surahPage(s) {
@@ -73,10 +78,11 @@ function surahPage(s) {
     text = (bsm && s.n !== 1 && s.n !== 9 ? `<div class="card ar c" lang="ar">${esc(bsm)}</div>` : '') + c.ar.map((t, i) => `<article class="ayah" id="a${i + 1}"><a class="n" href="#a${i + 1}">${B(s.n)}:${B(i + 1)}</a><div class="ar" lang="ar" dir="rtl">${esc(t)}</div>${c.tr ? `<p class="mean" lang="bn">${esc(c.tr[i])}</p>` : ''}<div class="links"><a href="${u('/app/#/surah/' + s.n + '/' + (i + 1))}">▶ শুনুন · তাফসির · শব্দার্থ</a></div></article>`).join('');
   } else text = `<div class="notice">এই সূরার পাঠ অ্যাপে পড়ুন ও শুনুন।</div>`;
   const desc = `সূরা ${s.bn} (${s.tl}) — ${B(s.a)} আয়াত, ${typeBn(s)}। আরবি পাঠ সোর্স ও চেকসামসহ।`;
-  addPage(`/quran/${s.n}/`, shell({
-    title: `সূরা ${s.bn} (${s.tl}) | আল-কুরআন`, desc, path: `/quran/${s.n}/`, active: '/quran/',
-    ld: { '@context': 'https://schema.org', '@graph': [crumbs([['হোম', '/'], ['কুরআন', '/quran/'], ['সূরা ' + s.bn, `/quran/${s.n}/`]]), { '@type': 'Chapter', name: s.tl, alternateName: [s.bn, s.ar], position: s.n, isPartOf: { '@type': 'Book', name: 'আল-কুরআন' }, inLanguage: 'ar' }] },
-    body: `<p class="muted"><a href="${u('/quran/')}">← ১১৪টি সূরা</a></p><section class="hero"><p>সূরা নম্বর ${B(s.n)} · ${typeBn(s)}${DISP.includes(s.n) ? ' (মতভেদ আছে)' : ''} · ${B(s.a)} আয়াত</p><h1>সূরা ${esc(s.bn)}</h1><div class="ar c" lang="ar">${esc(s.ar)}</div><p>${esc(s.tl)}</p><a class="btn" href="${u('/app/#/surah/' + s.n)}">▶ অ্যাপে শুনুন ও পড়ুন</a></section>${src}${text}<div class="pager">${prev ? `<a href="${u('/quran/' + prev.n + '/')}">← সূরা ${esc(prev.bn)}</a>` : '<span></span>'}${next ? `<a href="${u('/quran/' + next.n + '/')}">সূরা ${esc(next.bn)} →</a>` : '<span></span>'}</div>`
+  write(`/quran/${s.n}/index.html`, redirectPage(sp(s.n), `সূরা ${s.bn}`));
+  addPage(sp(s.n), shell({
+    title: `সূরা ${s.bn} (${s.tl}) | আল-কুরআন`, desc, path: sp(s.n), active: '/quran/',
+    ld: { '@context': 'https://schema.org', '@graph': [crumbs([['হোম', '/'], ['কুরআন', '/quran/'], ['সূরা ' + s.bn, sp(s.n)]]), { '@type': 'Chapter', name: s.tl, alternateName: [s.bn, s.ar], position: s.n, isPartOf: { '@type': 'Book', name: 'আল-কুরআন' }, inLanguage: 'ar' }] },
+    body: `<p class="muted"><a href="${u('/quran/')}">← ১১৪টি সূরা</a></p><section class="hero"><p>সূরা নম্বর ${B(s.n)} · ${typeBn(s)}${DISP.includes(s.n) ? ' (মতভেদ আছে)' : ''} · ${B(s.a)} আয়াত</p><h1>সূরা ${esc(s.bn)}</h1><div class="ar c" lang="ar">${esc(s.ar)}</div><p>${esc(s.tl)}</p><a class="btn" href="${u('/app/#/surah/' + s.n)}">▶ অ্যাপে শুনুন ও পড়ুন</a></section>${src}${text}<div class="pager">${prev ? `<a href="${u(sp(prev.n))}">← সূরা ${esc(prev.bn)}</a>` : '<span></span>'}${next ? `<a href="${u(sp(next.n))}">সূরা ${esc(next.bn)} →</a>` : '<span></span>'}</div>`
   }));
 }
 function namazPages() {

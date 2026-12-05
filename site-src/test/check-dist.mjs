@@ -26,7 +26,8 @@ for (const f of html) {
 const need = ['/index.html', '/quran/index.html', '/namaz/index.html', '/dua/index.html', '/madhhab/index.html', '/verify/index.html', '/sitemap.xml', '/robots.txt', '/sw.js', '/404.html', '/app/index.html', '/app/sw.js', '/assets/site.css'];
 for (const n of need) if (!all.some((f) => rel(f) === n)) errors.push('missing ' + n);
 const count = (re) => all.filter((f) => re.test(rel(f))).length;
-if (count(/^\/quran\/\d+\/index\.html$/) !== 114) errors.push('expected 114 surah pages, got ' + count(/^\/quran\/\d+\/index\.html$/));
+if (count(/^\/quran\/(?!\d+\/)[a-z0-9-]+\/index\.html$/) !== 114) errors.push('expected 114 named surah pages, got ' + count(/^\/quran\/(?!\d+\/)[a-z0-9-]+\/index\.html$/));
+if (count(/^\/quran\/\d+\/index\.html$/) !== 114) errors.push('expected 114 numeric redirect pages');
 if (count(/^\/namaz\/lesson\/\d+\/index\.html$/) !== 39) errors.push('expected 39 lesson pages, got ' + count(/^\/namaz\/lesson\/\d+\/index\.html$/));
 const sm = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'); const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (!locs.every((l) => l.includes(base + '/'))) errors.push('sitemap URL without base');

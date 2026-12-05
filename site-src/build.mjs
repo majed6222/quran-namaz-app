@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractAppData } from './lib/extract.mjs';
 import { loadAll, matchItem } from './lib/quran.mjs';
-import { CSS, LEGACY_JS, makeCtx, refBox, lessonBody, badge } from './lib/render.mjs';
+import { CSS, SITE_JS, LEGACY_JS, makeCtx, refBox, lessonBody, badge } from './lib/render.mjs';
 import { fetchFonts } from './lib/fonts.mjs';
 import { esc, B, wrapAr, NEEDS, citesOf, nz, fnv } from './lib/text.mjs';
 
@@ -80,15 +80,15 @@ function surahPage(s) {
   let src = '', text = '';
   if (c) {
     const sec = c.second.error ? `<span class="badge no">দ্বিতীয় সোর্স যাচাই করা যায়নি</span>` : c.second.ok ? `<span class="badge ok">✔ দ্বিতীয় সোর্স (alquran.cloud) এর সাথে হরফ-মিল</span>` : `<span class="badge no">◐ ${B(c.second.diffs.length)}টি আয়াতে দ্বিতীয় সোর্সের সাথে লিপি-পার্থক্য (আয়াত ${c.second.diffs.slice(0, 8).map(B).join(', ')}${c.second.diffs.length > 8 ? '…' : ''}) — যাচাই প্রয়োজন</span>`;
-    src = `<div class="notice"><b>আরবি সোর্স:</b> ${esc(c.src)} · সংগ্রহ: ${esc(cfg.buildDate)} · চেকসাম <code>${esc(c.csum)}</code><br><span class="badge ok">✔ আয়াত সংখ্যা মিলেছে (${B(c.ar.length)}/${B(s.a)})</span> <span class="badge ok">✔ ক্যারেক্টার সেলফ-চেক (অবৈধ/ভাঙা ক্যারেক্টার নেই)</span> ${c.soft.length ? `<span class="badge no">ℹ ${B(c.soft.length)}টি অস্বাভাবিক গঠন-সংকেত (আয়াত ${c.soft.slice(0, 6).map((x) => B(x[0])).join(', ')}) — সাধারণত বৈধ কুরআনি চিহ্ন; যাচাই প্রয়োজন</span> ` : ''}${sec}<br>${c.tr ? `<b>অনুবাদ:</b> ${esc(c.trMeta.name)} — ${esc(c.trMeta.author || '')} (Quran.com)` : 'অনুবাদ, তাফসির ও শব্দার্থ <a href="' + u('/app/#/surah/' + s.n) + '">অ্যাপে</a> দেখুন।'} · ${feedback('সূরা ' + s.bn)}<br><span class="muted">বাংলা উচ্চারণ এই পাতায় নেই; যাচাইকৃত ও লাইসেন্সপ্রাপ্ত উৎস ছাড়া দেখানো হয় না।</span></div>`;
-    text = (bsm && s.n !== 1 && s.n !== 9 ? `<div class="card ar c" lang="ar">${esc(bsm)}</div>` : '') + c.ar.map((t, i) => `<article class="ayah" id="a${i + 1}"><a class="n" href="#a${i + 1}">${B(s.n)}:${B(i + 1)}</a><div class="ar" lang="ar" dir="rtl">${esc(t)}</div>${c.tr ? `<p class="mean" lang="bn">${esc(c.tr[i])}</p>` : ''}<div class="links"><a href="${u('/app/#/surah/' + s.n + '/' + (i + 1))}">▶ শুনুন · তাফসির · শব্দার্থ</a></div></article>`).join('');
+    src = `<div class="srcbox"><b>আরবি সোর্স:</b> ${esc(c.src)} · সংগ্রহ: ${esc(cfg.buildDate)} · চেকসাম <code>${esc(c.csum)}</code><br><span class="badge ok">✔ আয়াত সংখ্যা মিলেছে (${B(c.ar.length)}/${B(s.a)})</span> <span class="badge ok">✔ ক্যারেক্টার সেলফ-চেক (অবৈধ/ভাঙা ক্যারেক্টার নেই)</span> ${c.soft.length ? `<span class="badge no">ℹ ${B(c.soft.length)}টি অস্বাভাবিক গঠন-সংকেত (আয়াত ${c.soft.slice(0, 6).map((x) => B(x[0])).join(', ')}) — সাধারণত বৈধ কুরআনি চিহ্ন; যাচাই প্রয়োজন</span> ` : ''}${sec}<br>${c.tr ? `<b>অনুবাদ:</b> ${esc(c.trMeta.name)} — ${esc(c.trMeta.author || '')} (Quran.com)` : 'অনুবাদ, তাফসির ও শব্দার্থ <a href="' + u('/app/#/surah/' + s.n) + '">অ্যাপে</a> দেখুন।'} · ${feedback('সূরা ' + s.bn)}<br><span class="muted">বাংলা উচ্চারণ এই পাতায় নেই; যাচাইকৃত ও লাইসেন্সপ্রাপ্ত উৎস ছাড়া দেখানো হয় না।</span></div>`;
+    text = `<div class="ayahs">` + (bsm && s.n !== 1 && s.n !== 9 ? `<div class="bsm" lang="ar" dir="rtl">${esc(bsm)}</div>` : '') + c.ar.map((t, i) => `<article class="ayah" id="a${i + 1}"><a class="n" href="#a${i + 1}">${B(s.n)}:${B(i + 1)}</a><div class="ar" lang="ar" dir="rtl">${esc(t)}</div>${c.tr ? `<p class="mean" lang="bn">${esc(c.tr[i])}</p>` : ''}<div class="links"><a href="${u('/app/#/surah/' + s.n + '/' + (i + 1))}">▶ শুনুন · তাফসির · শব্দার্থ</a></div></article>`).join('') + `</div>`;
   } else text = `<div class="notice">এই সূরার পাঠ অ্যাপে পড়ুন ও শুনুন।</div>`;
   const desc = `সূরা ${s.bn} (${s.tl}) — ${B(s.a)} আয়াত, ${typeBn(s)}। আরবি পাঠ সোর্স ও চেকসামসহ।`;
   write(`/quran/${s.n}/index.html`, redirectPage(sp(s.n), `সূরা ${s.bn}`));
   addPage(sp(s.n), shell({
     title: `সূরা ${s.bn} (${s.tl}) | আল-কুরআন`, desc, path: sp(s.n), active: '/quran/',
     ld: { '@context': 'https://schema.org', '@graph': [crumbs([['হোম', '/'], ['কুরআন', '/quran/'], ['সূরা ' + s.bn, sp(s.n)]]), { '@type': 'Chapter', name: s.tl, alternateName: [s.bn, s.ar], position: s.n, isPartOf: { '@type': 'Book', name: 'আল-কুরআন' }, inLanguage: 'ar' }] },
-    body: `<p class="muted"><a href="${u('/quran/')}">← ১১৪টি সূরা</a></p><section class="hero"><p>সূরা নম্বর ${B(s.n)} · ${typeBn(s)}${DISP.includes(s.n) ? ' (মতভেদ আছে)' : ''} · ${B(s.a)} আয়াত</p><h1>সূরা ${esc(s.bn)}</h1><div class="ar c" lang="ar">${esc(s.ar)}</div><p>${esc(s.tl)}</p><a class="btn" href="${u('/app/#/surah/' + s.n)}">▶ অ্যাপে শুনুন ও পড়ুন</a></section>${src}${text}<div class="pager">${prev ? `<a href="${u(sp(prev.n))}">← সূরা ${esc(prev.bn)}</a>` : '<span></span>'}${next ? `<a href="${u(sp(next.n))}">সূরা ${esc(next.bn)} →</a>` : '<span></span>'}</div>`
+    body: `<p class="muted"><a href="${u('/quran/')}">← ১১৪টি সূরা</a></p><section class="hero"><p class="eyebrow">সূরা ${B(s.n)} / ১১৪</p><p>সূরা নম্বর ${B(s.n)} · ${typeBn(s)}${DISP.includes(s.n) ? ' (মতভেদ আছে)' : ''} · ${B(s.a)} আয়াত</p><h1>সূরা ${esc(s.bn)}</h1><div class="ar c" lang="ar">${esc(s.ar)}</div><p>${esc(s.tl)}</p><a class="btn" href="${u('/app/#/surah/' + s.n)}">▶ অ্যাপে শুনুন ও পড়ুন</a></section>${src}${text}<nav class="pager" aria-label="সূরা নেভিগেশন">${prev ? `<a href="${u(sp(prev.n))}"><small>← আগের সূরা</small>${B(prev.n)}. ${esc(prev.bn)}</a>` : '<span></span>'}${next ? `<a class="nx" href="${u(sp(next.n))}"><small>পরের সূরা →</small>${B(next.n)}. ${esc(next.bn)}</a>` : '<span></span>'}</nav>`
   }));
 }
 function namazPages() {
@@ -103,7 +103,7 @@ function namazPages() {
     addPage(`/namaz/lesson/${i}/`, shell({
       title: `${l.t} — নামাজ শিক্ষা পাঠ ${i}`, desc: `নামাজ শিক্ষা পাঠ ${B(i)}: ${l.t}। সূত্র ও মতভেদসহ।`, path: `/namaz/lesson/${i}/`, active: '/namaz/',
       ld: { '@context': 'https://schema.org', ...crumbs([['হোম', '/'], ['নামাজ শিক্ষা', '/namaz/'], [l.t, `/namaz/lesson/${i}/`]]) },
-      body: `<p class="muted"><a href="${u('/namaz/')}">← সব পাঠ</a> · পাঠ ${B(i)}/${B(LESSONS.length)}</p><article class="card"><h1>${B(i)}. ${esc(l.t)}</h1>${diff ? '<span class="chip">⚖️ মাজহাবভেদে পার্থক্য আছে</span>' : ''}${lessonBody(l)}${refBox(l.r)}<p>${feedback('পাঠ ' + i + ': ' + l.t)} · <a href="${u('/app/#/lesson/' + i)}">অ্যাপে খুলুন (প্রগ্রেস ও রিপোর্টসহ)</a></p></article>${tbl}<div class="notice">মাজহাবভেদে পার্থক্য থাকলে পাঠে চিহ্নিত; কোনো একটি মতকে সর্বসম্মত হিসেবে উপস্থাপন করা হয়নি। আপনার এলাকার আলেমের নির্দেশনা অনুসরণ করুন।</div><div class="pager">${i > 1 ? `<a href="${u('/namaz/lesson/' + (i - 1) + '/')}">← আগের পাঠ</a>` : '<span></span>'}${i < LESSONS.length ? `<a href="${u('/namaz/lesson/' + (i + 1) + '/')}">পরের পাঠ →</a>` : '<span></span>'}</div>`
+      body: `<p class="muted"><a href="${u('/namaz/')}">← সব পাঠ</a></p><p class="eyebrow">নামাজ শিক্ষা · পাঠ ${B(i)} / ${B(LESSONS.length)}</p><progress class="pg" max="${LESSONS.length}" value="${i}" aria-label="অগ্রগতি: পাঠ ${B(i)} / ${B(LESSONS.length)}"></progress><article class="card lesson"><h1>${B(i)}. ${esc(l.t)}</h1>${diff ? '<span class="chip">⚖️ মাজহাবভেদে পার্থক্য আছে</span>' : ''}${lessonBody(l)}${refBox(l.r)}<p>${feedback('পাঠ ' + i + ': ' + l.t)} · <a href="${u('/app/#/lesson/' + i)}">অ্যাপে খুলুন (প্রগ্রেস ও রিপোর্টসহ)</a></p></article>${tbl}<div class="notice">মাজহাবভেদে পার্থক্য থাকলে পাঠে চিহ্নিত; কোনো একটি মতকে সর্বসম্মত হিসেবে উপস্থাপন করা হয়নি। আপনার এলাকার আলেমের নির্দেশনা অনুসরণ করুন।</div><nav class="pager" aria-label="পাঠ নেভিগেশন">${i > 1 ? `<a href="${u('/namaz/lesson/' + (i - 1) + '/')}"><small>← আগের পাঠ</small>${B(i - 1)}. ${esc(LESSONS[i - 2].t)}</a>` : '<span></span>'}${i < LESSONS.length ? `<a class="nx" href="${u('/namaz/lesson/' + (i + 1) + '/')}"><small>পরের পাঠ →</small>${B(i + 1)}. ${esc(LESSONS[i].t)}</a>` : '<span></span>'}</nav>`
     }));
   });
 }
@@ -121,20 +121,20 @@ function recitations() {
     let ar, bd;
     if (r.q) { const [n, f, t] = r.q; if (CH) { ar = esc(CH[n - 1].ar.slice(f - 1, t).join(' ')); bd = badge('api'); } else { ar = `<span class="muted">আরবি টেক্সট অ্যাপে দেখুন</span>`; bd = ''; } verifyResults['rec:' + r.id] = { st: 'api' }; }
     else { const v = verifyEmbedded(r.ar, r.ar, r.ref); verifyResults['rec:' + r.id] = v; ar = esc(r.ar); bd = badge(v.st, v.pct); }
-    return `<article class="card" id="${esc(r.id)}"><h2>${esc(r.t)}</h2><div class="ar" lang="ar" dir="rtl">${ar}</div><p>${bd}</p><p><b>বাংলা উচ্চারণ</b> <span class="muted">(শেখার সহায়ক মাত্র; অপর্যালোচিত — ক্বারির কাছে শিখুন)</span><br>${esc(r.tr)}</p>${r.q ? '' : `<p lang="bn"><b>অর্থ:</b> ${esc(r.mean)}</p>`}<p class="muted"><b>কখন:</b> ${esc(r.when)}<br><b>হুকুম/অবস্থান:</b> ${esc(r.kind)}</p>${refBox(r.ref)}<p>${feedback(r.t)}</p></article>`;
+    return `<article class="card rec" id="${esc(r.id)}"><h2>${esc(r.t)}</h2><div class="ar" lang="ar" dir="rtl">${ar}</div><p>${bd}</p><p class="tr"><b>বাংলা উচ্চারণ</b> <span class="muted">(শেখার সহায়ক মাত্র; অপর্যালোচিত — ক্বারির কাছে শিখুন)</span><br>${esc(r.tr)}</p>${r.q ? '' : `<p lang="bn"><b>অর্থ:</b> ${esc(r.mean)}</p>`}<p class="muted"><b>কখন:</b> ${esc(r.when)}<br><b>হুকুম/অবস্থান:</b> ${esc(r.kind)}</p>${refBox(r.ref)}<p>${feedback(r.t)}</p></article>`;
   });
-  addPage('/namaz/recitations/', shell({ title: 'নামাজের দোয়া ও সূরা — আরবি, উচ্চারণ, অর্থ', desc: 'নামাজে পড়ার দোয়া ও সূরা: আরবি, বাংলা উচ্চারণ (শেখার সহায়ক), অর্থ ও সূত্র।', path: '/namaz/recitations/', active: '/namaz/', body: `<h1>নামাজের দোয়া ও সূরা</h1><div class="notice">কুরআন-ভিত্তিক পাঠের আরবি API থেকে নেওয়া। অন্যগুলোর আরবি এই প্রকল্পে হাতে এম্বেড করা—<b>স্বয়ংক্রিয়ভাবে যাচাই হয়নি</b>, স্কলার রিভিউ প্রয়োজন।</div>${items.join('')}` }));
+  addPage('/namaz/recitations/', shell({ title: 'নামাজের দোয়া ও সূরা — আরবি, উচ্চারণ, অর্থ', desc: 'নামাজে পড়ার দোয়া ও সূরা: আরবি, বাংলা উচ্চারণ (শেখার সহায়ক), অর্থ ও সূত্র।', path: '/namaz/recitations/', active: '/namaz/', body: `<p class="eyebrow">নামাজ শিক্ষা</p><h1>নামাজের দোয়া ও সূরা</h1><nav class="pills catnav" aria-label="পাঠের তালিকা">${REC.map((r) => `<a class="pill" href="#${esc(r.id)}">${esc(r.t)}</a>`).join('')}</nav><div class="notice">কুরআন-ভিত্তিক পাঠের আরবি API থেকে নেওয়া। অন্যগুলোর আরবি এই প্রকল্পে হাতে এম্বেড করা—<b>স্বয়ংক্রিয়ভাবে যাচাই হয়নি</b>, স্কলার রিভিউ প্রয়োজন।</div>${items.join('')}` }));
 }
 function duaPage() {
   const groups = DUA_CATS.map((cat, c) => {
     const list = DUAS.map((d, i) => [d, i]).filter(([d]) => d.c === c);
     if (!list.length) return '';
-    return `<h2 id="cat-${c}">${esc(cat)}</h2>` + list.map(([d, i]) => {
+    return `<h2 class="cat" id="cat-${c}">${esc(cat)}</h2>` + list.map(([d, i]) => {
       const isQ = /সূরা/.test(d.src) && citesOf(d.src, SR).length; const v = isQ ? verifyEmbedded(d.ar, d.ar, d.src) : { st: 'manual' }; verifyResults['dua:' + i] = v;
-      return `<article class="card" id="dua-${i}"><h3>${esc(d.t)}</h3><div class="ar" lang="ar" dir="rtl">${esc(d.ar)}</div><p>${badge(v.st, v.pct)}</p><p><b>বাংলা উচ্চারণ</b> <span class="muted">(শেখার সহায়ক; অপর্যালোচিত)</span><br>${esc(d.tr)}</p><p lang="bn"><b>অর্থ:</b> ${esc(d.mean)}</p>${refBox(d.src)}<p>${feedback(d.t)}</p></article>`;
+      return `<article class="card dua" id="dua-${i}"><h3>${esc(d.t)}</h3><div class="ar" lang="ar" dir="rtl">${esc(d.ar)}</div><p>${badge(v.st, v.pct)}</p><p class="tr"><b>বাংলা উচ্চারণ</b> <span class="muted">(শেখার সহায়ক; অপর্যালোচিত)</span><br>${esc(d.tr)}</p><p lang="bn"><b>অর্থ:</b> ${esc(d.mean)}</p>${refBox(d.src)}<p>${feedback(d.t)}</p></article>`;
     }).join('');
   }).join('');
-  addPage('/dua/', shell({ title: 'দোয়া ও যিকির — সূত্র ও যাচাইসহ', desc: 'দৈনন্দিন দোয়া ও যিকির: আরবি, বাংলা উচ্চারণ (শেখার সহায়ক), অর্থ, সূত্র ও যাচাই-লেবেল।', path: '/dua/', active: '/dua/', body: `<h1>দোয়া ও যিকির</h1><div class="notice">প্রতিটি দোয়ার সূত্র সংকলন-স্তরে দেওয়া; হাদিস নম্বর ও মান যেখানে জানা নেই সেখানে “${NEEDS}” লেখা আছে। কোনো নির্দিষ্ট ফল বা অনির্ধারিত সংখ্যার দাবি করা হয়নি। কুরআনি দোয়ার আরবি বিল্ডের সময় আয়াতের সাথে মিলিয়ে ✔/✖ দেখানো হয়।</div>${groups}` }));
+  addPage('/dua/', shell({ title: 'দোয়া ও যিকির — সূত্র ও যাচাইসহ', desc: 'দৈনন্দিন দোয়া ও যিকির: আরবি, বাংলা উচ্চারণ (শেখার সহায়ক), অর্থ, সূত্র ও যাচাই-লেবেল।', path: '/dua/', active: '/dua/', body: `<p class="eyebrow">দোয়া ও যিকির</p><h1>দৈনন্দিন দোয়া</h1><nav class="pills catnav" aria-label="দোয়ার ক্যাটাগরি">${DUA_CATS.map((cat, c) => DUAS.some((d) => d.c === c) ? `<a class="pill" href="#cat-${c}">${esc(cat)}</a>` : '').join('')}</nav><div class="notice">প্রতিটি দোয়ার সূত্র সংকলন-স্তরে দেওয়া; হাদিস নম্বর ও মান যেখানে জানা নেই সেখানে “${NEEDS}” লেখা আছে। কোনো নির্দিষ্ট ফল বা অনির্ধারিত সংখ্যার দাবি করা হয়নি। কুরআনি দোয়ার আরবি বিল্ডের সময় আয়াতের সাথে মিলিয়ে ✔/✖ দেখানো হয়।</div>${groups}` }));
 }
 function madhhabPage() {
   addPage('/madhhab/', shell({
@@ -174,6 +174,7 @@ const FONTS = await fetchFonts(write, cfg.base);
 console.log(`fonts: ${FONTS.ok.length} self-hosted, ${FONTS.failed.length} skipped (system fallback)` + (FONTS.failed.length ? '\n  ' + FONTS.failed.join('\n  ') : ''));
 write('/assets/site.css', CSS + FONTS.css);
 write('/assets/legacy.js', LEGACY_JS);
+write('/assets/site.js', SITE_JS);
 write('/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${abs('/sitemap.xml')}\n`);
 write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((p) => `<url><loc>${esc(abs(p))}</loc><lastmod>${cfg.buildDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 // Kill-switch for the legacy root-scope service worker (old layout served the app from the site root).

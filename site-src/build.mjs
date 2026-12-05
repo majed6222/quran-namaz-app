@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { extractAppData } from './lib/extract.mjs';
 import { loadAll, matchItem } from './lib/quran.mjs';
 import { CSS, LEGACY_JS, makeCtx, refBox, lessonBody, badge } from './lib/render.mjs';
+import { fetchFonts } from './lib/fonts.mjs';
 import { esc, B, wrapAr, NEEDS, citesOf, nz, fnv } from './lib/text.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -51,21 +52,26 @@ const bsm = CH ? CH[0].ar[0] : null;
 
 // ---------- pages ----------
 function landing() {
-  const tiles = [['/quran/', '📖 সম্পূর্ণ আল-কুরআন', '১১৪টি সূরা — আরবি, সোর্স ও যাচাইসহ'], ['/namaz/', '🕌 নামাজ শিক্ষা', '৩৯টি পাঠ — সূত্র ও মতভেদসহ'], ['/namaz/recitations/', '🤲 নামাজের পাঠ', 'আরবি, উচ্চারণ ও অর্থ'], ['/dua/', '📿 দোয়া ও যিকির', 'সূত্র ও যাচাই-লেবেলসহ'], ['/madhhab/', '⚖️ মতভেদ সারণি', 'চার মাজহাব পাশাপাশি'], ['/verify/', '🔍 আরবি যাচাই', 'বিল্ডের যাচাই-রিপোর্ট'], ['/app/', '📱 পূর্ণ অ্যাপ', 'অডিও, হিফজ, কুইজ, নামাজের সময়, অফলাইন']];
+  const ayahTotal = SR.reduce((t, x) => t + x.a, 0);
+  const pop = [1, 2, 18, 36, 55, 67, 112].map((n) => SR[n - 1]);
+  const big = (p, ic, t, d, g) => `<a class="big" href="${u(p)}"><span class="ic" aria-hidden="true">${ic}</span><h3>${t}</h3><p>${d}</p><span class="go">${g} →</span></a>`;
   addPage('/', shell({
-    title: 'পবিত্র আল-কুরআন ও নামাজ শিক্ষা', desc: 'বাংলায় কুরআন পাঠ, নামাজ শিক্ষা, দোয়া ও মতভেদ সারণি — সূত্র ও যাচাই-লেবেলসহ। পূর্ণ অ্যাপে অডিও, হিফজ, কুইজ ও নামাজের সময়।', path: '/', active: '/',
+    title: 'পবিত্র আল-কুরআন ও নামাজ শিক্ষা', desc: 'বাংলায় কুরআন পাঠ, নামাজ শিক্ষা, দোয়া ও মতভেদ সারণি — সূত্র ও যাচাই-লেবেলসহ। পূর্ণ অ্যাপে অডিও, হিফজ, কুইজ ও নামাজের সময়।', path: '/', active: '/', layout: 'full',
     ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'পবিত্র আল-কুরআন ও নামাজ শিক্ষা', url: abs('/'), inLanguage: 'bn' },
-    body: `<section class="hero"><h1>পবিত্র আল-কুরআন ও নামাজ শিক্ষা</h1><p>শুদ্ধ তিলাওয়াত, বাংলা উচ্চারণ, অর্থ ও নামাজ শেখার সহায়ক নির্দেশিকা।</p><p>প্রতিটি পাতায় উৎস দেখানো হয়; হাদিসের নম্বর বা মান জানা না থাকলে “${NEEDS}” লেখা থাকে।</p><a class="btn" href="${u('/app/')}">📱 পূর্ণ অ্যাপ চালু করুন</a></section>
-<div class="notice">⚠️ এটি শেখার সহায়ক। আরবি পাঠ কেবল যাচাইকৃত ডেটাসেট থেকে আসে; বাংলা উচ্চারণ ও ব্যাখ্যা <b>আলেম দ্বারা রিভিউ হয়নি</b>—যোগ্য ক্বারি/আলেমের কাছ থেকে শিখুন।</div>
-<div class="grid">${tiles.map(([p, t, s]) => `<a class="tile" href="${u(p)}"><b>${t}</b><small>${s}</small></a>`).join('')}</div>
-<div class="card mt16"><b>আগে অ্যাপ ব্যবহার করেছেন?</b> আপনার বুকমার্ক, নোট ও অগ্রগতি একই ব্রাউজারে অক্ষত আছে—<a href="${u('/app/')}">অ্যাপে</a> গেলেই পাবেন। ডেটা কোথাও পাঠানো হয় না।</div>`
+    body: `<section class="hero2"><div class="in"><p class="eyebrow">কুরআন · নামাজ · দোয়া</p><h1>শুদ্ধভাবে শিখুন।<br>উৎস দেখে বিশ্বাস করুন।</h1><p class="lead">${B(SR.length)}টি সূরার যাচাইকৃত আরবি পাঠ, ${B(LESSONS.length)}টি নামাজ পাঠ ও দৈনন্দিন দোয়া—প্রতিটির সূত্র সামনে, মতভেদ নিরপেক্ষ, কোনো ট্র্যাকিং নেই।</p><div class="cta-row"><a class="btn primary" href="${u('/app/')}">📱 পূর্ণ অ্যাপ চালু করুন</a><a class="btn ghost" href="${u('/quran/')}">কুরআন পড়ুন</a></div><ul class="trust"><li>আরবি API থেকে, হাতে লেখা নয়</li><li>চেকসামসহ স্বয়ংক্রিয় যাচাই</li><li>হাদিসের সূত্র জানা না থাকলে স্পষ্ট লেখা</li></ul></div></section>
+<div class="stats"><div><b>${B(SR.length)}</b><span>সূরা</span></div><div><b>${B(ayahTotal.toLocaleString('en-US'))}</b><span>আয়াত</span></div><div><b>${B(LESSONS.length)}</b><span>নামাজ পাঠ</span></div><div><b>${B(DUAS.length)}</b><span>দোয়া</span></div><div><b>${B(4)}</b><span>মাজহাব পাশাপাশি</span></div></div>
+<section class="section"><p class="eyebrow">শুরু করুন</p><h2>তিনটি পথে শিখুন</h2><p class="lead">কুরআন পড়ুন, নামাজ শিখুন, দোয়া মুখস্থ করুন—প্রতিটি পাতায় উৎস ও যাচাই-অবস্থা দেখানো আছে।</p><div class="cards3">${big('/quran/', '📖', 'আল-কুরআন', 'সূরা ধরে আরবি পাঠ, উৎস ও চেকসামসহ। অ্যাপে অডিও, তাফসির ও শব্দার্থ।', 'সূরা তালিকা')}${big('/namaz/', '🕌', 'নামাজ শিক্ষা', 'অজু থেকে সালাম পর্যন্ত ৩৯টি পাঠ, সূত্র ও মাজহাবভেদসহ।', 'পাঠ শুরু করুন')}${big('/dua/', '📿', 'দোয়া ও যিকির', 'আরবি, বাংলা উচ্চারণ (শেখার সহায়ক), অর্থ ও সূত্র।', 'দোয়া দেখুন')}</div></section>
+<section class="section"><p class="eyebrow">জনপ্রিয়</p><h2>দ্রুত সূরা</h2><div class="pills">${pop.map((x) => `<a class="pill" href="${u(sp(x.n))}">${esc(x.bn)}</a>`).join('')}<a class="pill" href="${u('/quran/')}">সব সূরা →</a></div></section>
+<section class="section"><p class="eyebrow">কেন বিশ্বাসযোগ্য</p><h2>যা আমরা কঠোরভাবে মানি</h2><div class="principles"><div><h3>যাচাইকৃত আরবি</h3><p>কুরআনের আরবি কখনো হাতে টাইপ করা হয় না। প্রতিটি বিল্ডে API থেকে এনে আয়াত-সংখ্যা, ক্যারেক্টার ও দ্বিতীয় সোর্সের সাথে মেলানো হয়। অমিল থাকলে প্রকাশই হয় না।</p></div><div><h3>সূত্র সবসময় সামনে</h3><p>প্রতিটি দোয়া ও পাঠে সূত্র দেখানো হয়। হাদিসের নম্বর বা মান জানা না থাকলে “${NEEDS}” লেখা থাকে—কিছু বানানো হয় না।</p></div><div><h3>নিরপেক্ষ মতভেদ</h3><p>চার মাজহাবের মত পাশাপাশি, কোনো মতকে একমাত্র বলা হয় না। <a href="${u('/madhhab/')}">মতভেদ সারণি</a> দেখুন।</p></div></div></section>
+<section class="section"><div class="promo"><div><p class="eyebrow">পূর্ণ অ্যাপ</p><h2>সবকিছু এক জায়গায়, ইন্টারনেট ছাড়াও</h2><p>সূরা ও অডিও ডাউনলোড করে অফলাইনে পড়ুন। আপনার বুকমার্ক, নোট ও অগ্রগতি শুধু আপনার ডিভাইসে থাকে।</p><div class="cta-row"><a class="btn primary" href="${u('/app/')}">অ্যাপ চালু করুন</a></div></div><ul><li>আয়াতভিত্তিক অডিও (৮ ক্বারি)</li><li>তাফসির ও শব্দার্থ</li><li>হিফজ ও রিভিশন</li><li>কুইজ ও ফ্ল্যাশকার্ড</li><li>নামাজের সময় ও কিবলা</li><li>অফলাইন ডাউনলোড</li><li>ব্যাকআপ ও রিস্টোর</li><li>প্রিন্ট ও ডার্ক মোড</li></ul></div></section>
+<section class="section"><div class="notice">⚠️ এটি শেখার সহায়ক। বাংলা উচ্চারণ ও ব্যাখ্যা <b>আলেম দ্বারা রিভিউ হয়নি</b>—যোগ্য ক্বারি ও আলেমের কাছ থেকে শিখুন। আগে অ্যাপ ব্যবহার করে থাকলে আপনার বুকমার্ক ও নোট <a href="${u('/app/')}">অ্যাপে</a> অক্ষত আছে।</div></section>`
   }));
 }
 function quranIndex() {
   addPage('/quran/', shell({
-    title: '১১৪টি সূরা | আল-কুরআন', desc: 'কুরআনের ১১৪টি সূরার তালিকা: আরবি নাম, বাংলা নাম, আয়াত সংখ্যা ও অবতরণস্থল।', path: '/quran/', active: '/quran/',
+    layout: 'wide', title: '১১৪টি সূরা | আল-কুরআন', desc: 'কুরআনের ১১৪টি সূরার তালিকা: আরবি নাম, বাংলা নাম, আয়াত সংখ্যা ও অবতরণস্থল।', path: '/quran/', active: '/quran/',
     ld: { '@context': 'https://schema.org', ...crumbs([['হোম', '/'], ['কুরআন', '/quran/']]) },
-    body: `<h1>১১৪টি সূরা</h1><div class="sgrid">${SR.map((s) => `<a class="srow" href="${u(sp(s.n))}"><span class="num">${B(s.n)}</span><span class="nm"><b>${esc(s.bn)}</b><small>${esc(s.tl)} · ${typeBn(s)} · ${B(s.a)} আয়াত</small></span><span class="arn" lang="ar">${esc(s.ar)}</span></a>`).join('')}</div>`
+    body: `<p class="eyebrow">আল-কুরআন</p><h1>১১৪টি সূরা</h1><p class="lead">প্রতিটি সূরার আরবি পাঠ সোর্স ও চেকসামসহ। শুনতে ও তাফসির দেখতে অ্যাপে খুলুন।</p><div class="sgrid">${SR.map((s) => `<a class="srow" href="${u(sp(s.n))}"><span class="num">${B(s.n)}</span><span class="nm"><b>${esc(s.bn)}</b><small>${esc(s.tl)} · ${typeBn(s)} · ${B(s.a)} আয়াত</small></span><span class="arn" lang="ar">${esc(s.ar)}</span></a>`).join('')}</div>`
   }));
 }
 function surahPage(s) {
@@ -87,8 +93,8 @@ function surahPage(s) {
 }
 function namazPages() {
   addPage('/namaz/', shell({
-    title: 'নামাজ শিক্ষা — ৩৯টি পাঠ', desc: 'অজু থেকে সালাম পর্যন্ত ৩৯টি পাঠ — সূত্র, মতভেদ ও যাচাই-লেবেলসহ।', path: '/namaz/', active: '/namaz/',
-    body: `<h1>নামাজ শিক্ষা — ৩৯টি পাঠ</h1><div class="notice">${esc(MZ)} <a href="${u('/madhhab/')}">মতভেদ সারণি</a></div><div class="sgrid">${LESSONS.map((l, i) => `<a class="srow" href="${u('/namaz/lesson/' + (i + 1) + '/')}"><span class="num">${B(i + 1)}</span><span class="nm"><b>${esc(l.t)}</b></span></a>`).join('')}</div><p><a class="btn" href="${u('/namaz/recitations/')}">🤲 নামাজের দোয়া ও সূরা</a> <a class="btn" href="${u('/app/#/checklist')}">✅ অনুশীলন চেকলিস্ট (অ্যাপে)</a></p>`
+    layout: 'wide', title: 'নামাজ শিক্ষা — ৩৯টি পাঠ', desc: 'অজু থেকে সালাম পর্যন্ত ৩৯টি পাঠ — সূত্র, মতভেদ ও যাচাই-লেবেলসহ।', path: '/namaz/', active: '/namaz/',
+    body: `<p class="eyebrow">নামাজ শিক্ষা</p><h1>অজু থেকে সালাম — ৩৯টি পাঠ</h1><div class="notice">${esc(MZ)} <a href="${u('/madhhab/')}">মতভেদ সারণি</a></div><div class="sgrid">${LESSONS.map((l, i) => `<a class="srow" href="${u('/namaz/lesson/' + (i + 1) + '/')}"><span class="num">${B(i + 1)}</span><span class="nm"><b>${esc(l.t)}</b></span></a>`).join('')}</div><p><a class="btn" href="${u('/namaz/recitations/')}">🤲 নামাজের দোয়া ও সূরা</a> <a class="btn" href="${u('/app/#/checklist')}">✅ অনুশীলন চেকলিস্ট (অ্যাপে)</a></p>`
   }));
   LESSONS.forEach((l, k) => {
     const i = k + 1, rows = MZ_TABLE.filter((r) => r[1] === i);
@@ -132,7 +138,7 @@ function duaPage() {
 }
 function madhhabPage() {
   addPage('/madhhab/', shell({
-    title: 'মতভেদ সারণি — চার মাজহাব পাশাপাশি', desc: 'নামাজ ও অজুর মতভেদ: হানাফি, শাফেয়ি, মালেকি ও হাম্বলি মাজহাব পাশাপাশি (পাঠ-সূত্রসহ)।', path: '/madhhab/', active: '/madhhab/',
+    layout: 'wide', title: 'মতভেদ সারণি — চার মাজহাব পাশাপাশি', desc: 'নামাজ ও অজুর মতভেদ: হানাফি, শাফেয়ি, মালেকি ও হাম্বলি মাজহাব পাশাপাশি (পাঠ-সূত্রসহ)।', path: '/madhhab/', active: '/madhhab/',
     body: `<h1>মতভেদ সারণি</h1><div class="notice"><b>গুরুত্বপূর্ণ:</b> এই সারণি শুধু এই প্রকল্পের নিজস্ব পাঠে (পাঠ নম্বরসহ) যা বলা আছে তা পাশাপাশি সাজিয়েছে—নতুন কোনো ফতোয়া যোগ করা হয়নি। কোনো মতই “একমাত্র মত” হিসেবে উপস্থাপিত নয়। “পাঠে উল্লেখ নেই” মানে এখানে সেই মাজহাবের মত লেখা নেই—এর অর্থ মতটি নেই, তা নয়। <b>এই সারণি এখনো কোনো আলেম দ্বারা যাচাই হয়নি।</b> বিশেষ করে পাঠ ১১-এর শাফেয়ি/হাম্বলি হাত-বাঁধার বিবরণ অস্পষ্ট—যাচাই প্রয়োজন।</div><div class="card scroll"><table class="wide"><thead><tr>${['বিষয়', 'হানাফি', 'শাফেয়ি', 'মালেকি', 'হাম্বলি'].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${MZ_TABLE.map((r) => `<tr><th scope="row">${esc(r[0])}<br><a href="${u('/namaz/lesson/' + r[1] + '/')}">পাঠ ${B(r[1])}</a></th>${r.slice(2).map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p>${feedback('মতভেদ সারণি')}</p>`
   }));
 }
@@ -143,7 +149,7 @@ function verifyPage() {
   const cnt = (st) => all.filter(([, v]) => v.st === st).length;
   const chapterRows = CH ? CH.map((c) => `<tr><td>${B(c.n)}. ${esc(SR[c.n - 1].bn)}</td><td>${c.ar.length}/${SR[c.n - 1].a}</td><td><code>${c.csum}</code></td><td>${c.second.error ? 'যাচাই হয়নি' : c.second.ok ? '✔ মিল' : '◐ ' + c.second.diffs.length + 'টি পার্থক্য'}${c.soft.length ? ' · ℹ ' + c.soft.length + ' সংকেত' : ''}</td></tr>`).join('') : '';
   addPage('/verify/', shell({
-    title: 'আরবি যাচাই রিপোর্ট (বিল্ড)', desc: 'প্রতিটি বিল্ডে আরবি টেক্সটের স্বয়ংক্রিয় যাচাইয়ের ফলাফল।', path: '/verify/', active: '/verify/',
+    layout: 'wide', title: 'আরবি যাচাই রিপোর্ট (বিল্ড)', desc: 'প্রতিটি বিল্ডে আরবি টেক্সটের স্বয়ংক্রিয় যাচাইয়ের ফলাফল।', path: '/verify/', active: '/verify/',
     body: `<h1>আরবি যাচাই রিপোর্ট</h1><div class="notice">এই রিপোর্ট প্রতিটি বিল্ডে স্বয়ংক্রিয়ভাবে তৈরি হয় (${esc(cfg.buildDate)})। কিছুই নিজে ঠিক বা বদল করা হয় না—শুধু মিল/অমিল দেখানো হয়। আয়াত-সংখ্যা বা অবৈধ ক্যারেক্টারে সমস্যা থাকলে বিল্ডই ব্যর্থ হয় (ভুল পাঠ প্রকাশ হয় না)।</div>
 <div class="card"><h2 class="m0">হাতে এম্বেড করা আরবির যাচাই (${B(all.length)}টি)</h2><p>✔ হুবহু মিলেছে: ${B(cnt('exact'))} · ◐ আংশিক: ${B(cnt('partial'))} · ✖ মেলেনি: ${B(cnt('none'))} · স্বয়ংক্রিয় যাচাই অসম্ভব (হাদিস/দোয়া): ${B(cnt('manual'))} · API থেকে সরাসরি: ${B(cnt('api'))}</p><p class="muted">“যাচাই অসম্ভব” ও “আংশিক/মেলেনি” সবগুলো স্কলার রিভিউ তালিকায় আছে।</p></div>
 ${CH ? `<div class="card scroll"><h2 class="m0">সূরাভিত্তিক আরবি টেক্সট চেক</h2><table><thead><tr><th>সূরা</th><th>আয়াত</th><th>চেকসাম</th><th>দ্বিতীয় সোর্স</th></tr></thead><tbody>${chapterRows}</tbody></table></div>` : '<div class="notice">এই বিল্ডে আরবি টেক্সট এম্বেড করা হয়নি।</div>'}`
@@ -164,13 +170,15 @@ function staticPages() {
 // ---------- run ----------
 landing(); quranIndex(); SR.forEach(surahPage); namazPages(); recitations(); duaPage(); madhhabPage(); verifyPage(); staticPages();
 
-write('/assets/site.css', CSS);
+const FONTS = await fetchFonts(write, cfg.base);
+console.log(`fonts: ${FONTS.ok.length} self-hosted, ${FONTS.failed.length} skipped (system fallback)` + (FONTS.failed.length ? '\n  ' + FONTS.failed.join('\n  ') : ''));
+write('/assets/site.css', CSS + FONTS.css);
 write('/assets/legacy.js', LEGACY_JS);
 write('/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${abs('/sitemap.xml')}\n`);
 write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((p) => `<url><loc>${esc(abs(p))}</loc><lastmod>${cfg.buildDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 // Kill-switch for the legacy root-scope service worker (old layout served the app from the site root).
 write('/sw.js', `/* Retires the old root-scope service worker. The app now lives at ${cfg.base}/app/ with its own sw.js. */\nself.addEventListener('install',function(){self.skipWaiting()});\nself.addEventListener('activate',function(e){e.waitUntil((async function(){try{var k=await caches.keys();await Promise.all(k.map(function(x){return caches.delete(x)}))}catch(_){}try{await self.registration.unregister()}catch(_){}})())});\n`);
-write('/verify-report.json', JSON.stringify({ app: 'quran-namaz-site', date: cfg.buildDate, embedArabic: cfg.embedArabic, embedTranslation: cfg.embedTranslation, chapters: CH ? CH.map((c) => ({ n: c.n, ayahs: c.ar.length, csum: c.csum, source: c.src, secondSource: c.second.error ? { error: c.second.error } : { ok: c.second.ok, diffs: c.second.diffs } })) : null, embeddedArabic: verifyResults }, null, 1));
+write('/verify-report.json', JSON.stringify({ app: 'quran-namaz-site', date: cfg.buildDate, embedArabic: cfg.embedArabic, embedTranslation: cfg.embedTranslation, fonts: { ok: FONTS.ok, failed: FONTS.failed }, chapters: CH ? CH.map((c) => ({ n: c.n, ayahs: c.ar.length, csum: c.csum, source: c.src, secondSource: c.second.error ? { error: c.second.error } : { ok: c.second.ok, diffs: c.second.diffs } })) : null, embeddedArabic: verifyResults }, null, 1));
 
 // ---------- emit ----------
 fs.rmSync(cfg.out, { recursive: true, force: true });

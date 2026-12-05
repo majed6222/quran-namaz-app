@@ -101,7 +101,7 @@ sync(b)})})})();`;
 
 export const LEGACY_JS = `(function(){var b=document.documentElement.getAttribute('data-base')||'';if(/^#\\//.test(location.hash)){location.replace(b+'/app/'+location.hash)}})();`;
 
-export function makeCtx({ base, origin, repo, buildDate }) {
+export function makeCtx({ base, origin, repo, buildDate, gsv }) {
   const u = (p) => base + p;
   const abs = (p) => origin + base + p;
   const issue = (title, body) => `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
@@ -118,7 +118,7 @@ export function makeCtx({ base, origin, repo, buildDate }) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(abs(path))}">
 ${noindex ? '<meta name="robots" content="noindex">' : ''}
-<meta name="theme-color" content="#0b5d45">
+<meta name="theme-color" content="#0b5d45">${gsv ? `\n<meta name="google-site-verification" content="${esc(gsv)}">` : ''}
 <meta property="og:type" content="website"><meta property="og:locale" content="bn_BD"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(abs(path))}">
 <link rel="stylesheet" href="${u('/assets/site.css')}">
 <script src="${u('/assets/site.js')}"></script>

@@ -21,8 +21,11 @@ const cfg = {
   embedArabic: (env.EMBED_ARABIC ?? '1') === '1',
   embedTranslation: (env.EMBED_TRANSLATION ?? '0') === '1',
   strictSecond: (env.STRICT_SECOND ?? '0') === '1',
-  buildDate: new Date().toISOString().slice(0, 10)
+  buildDate: new Date().toISOString().slice(0, 10),
+  // Google Search Console ownership token (public by design). Only for the github.io address; a new domain needs a new token.
+  gsv: env.GOOGLE_SITE_VERIFICATION ?? 'VwI1L50dH-XHQ3LyDQwp1X0yOroP9-ENlygVhNgnLrM'
 };
+if (cfg.gsv && !/^[A-Za-z0-9_-]{20,100}$/.test(cfg.gsv)) throw new Error('GOOGLE_SITE_VERIFICATION has an unexpected format');
 const D = extractAppData(cfg.appHtml);
 const { SR, DISP, LESSONS, REC, DUA_CATS, DUAS, SN, MZ, MZ_TABLE, typeBn } = D;
 const ctx = makeCtx(cfg);
